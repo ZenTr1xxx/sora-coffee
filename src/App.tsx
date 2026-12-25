@@ -11,7 +11,7 @@ import { TaglineReveal } from './components/TaglineReveal';
 import { Ticker } from './components/Ticker';
 import { NAV_ITEMS } from './data/content';
 import { resolveRoute } from './lib/routing';
-import { resetScrollOnLoad } from './lib/scroll';
+import { resetScrollOnLoad, enableSmoothScrollAfterPaint } from './lib/scroll';
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(
@@ -46,6 +46,7 @@ export default function App() {
   useEffect(() => {
     if (route !== 'home') return;
     resetScrollOnLoad();
+    return enableSmoothScrollAfterPaint();
   }, [route]);
 
   useEffect(() => {
@@ -109,7 +110,7 @@ export default function App() {
   const isMainInert = activeLegal !== null || mobileMenuOpen;
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#11161C]">
+    <div className="min-h-screen overflow-x-clip bg-[#FFFFFF] text-[#11161C]">
       <a
         href="#main"
         inert={isMainInert}

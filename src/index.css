@@ -16,7 +16,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     font-family: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--canvas);
     color: var(--ink);
@@ -24,11 +23,16 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html.scroll-smooth-ready {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     margin: 0;
     background-color: var(--canvas);
     color: var(--ink);
-    overflow-x: clip;
   }
 
   h1,
@@ -196,6 +200,12 @@
   }
 }
 
+.ticker-wrap {
+  min-height: 52px;
+  contain: layout;
+  overflow-anchor: none;
+}
+
 .ticker-track {
   display: flex;
   width: max-content;
@@ -203,7 +213,13 @@
   animation: sora-ticker 38s linear infinite;
 }
 
-.ticker-wrap:hover .ticker-track {
+.ticker-wrap:hover .ticker-wrap {
+  min-height: 52px;
+  contain: layout;
+  overflow-anchor: none;
+}
+
+.ticker-track {
   animation-play-state: paused;
 }
 
@@ -212,7 +228,13 @@
     scroll-behavior: auto;
   }
 
-  .ticker-track {
+  .ticker-wrap {
+  min-height: 52px;
+  contain: layout;
+  overflow-anchor: none;
+}
+
+.ticker-track {
     animation: none;
     transform: none;
     will-change: auto;

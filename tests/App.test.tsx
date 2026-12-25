@@ -309,4 +309,34 @@ describe('App growth form and navigation flows', () => {
       window.IntersectionObserver = OriginalIO;
     }
   });
+
+  it('defers smooth-scroll class activation until after initial mount frames', () => {
+    const rafQueue: FrameRequestCallback[] = [];
+    const originalRaf = window.requestAnimationFrame;
+    document.documentElement.classList.remove('scroll-smooth-ready');
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    };
+
+    try {
+      render(<App />);
+      expect(document.documentElement).not.toHaveClass('scroll-smooth-ready');
+
+      act(() => {
+        const first = rafQueue.shift();
+        first?.(0);
+      });
+      expect(document.documentElement).not.toHaveClass('scroll-smooth-ready');
+
+      act(() => {
+        const second = rafQueue.shift();
+        second?.(16);
+      });
+      expect(document.documentElement).toHaveClass('scroll-smooth-ready');
+    } finally {
+      window.requestAnimationFrame = originalRaf;
+      document.documentElement.classList.remove('scroll-smooth-ready');
+    }
+  });
 });
