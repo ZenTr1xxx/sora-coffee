@@ -31,7 +31,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const route = resolveRoute(pathname);
+  const route = resolveRoute(pathname, import.meta.env.BASE_URL);
 
   useEffect(() => {
     if (route !== 'home') return;
@@ -65,8 +65,9 @@ export default function App() {
   }, [route]);
 
   const handleGoHome = useCallback(() => {
-    window.history.pushState({}, '', '/');
-    setPathname('/');
+    const homePath = import.meta.env.BASE_URL;
+    window.history.pushState({}, '', homePath);
+    setPathname(homePath);
     if (typeof window.scrollTo === 'function') {
       window.scrollTo(0, 0);
     }

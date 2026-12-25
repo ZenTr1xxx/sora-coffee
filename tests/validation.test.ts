@@ -51,4 +51,13 @@ describe('resolveRoute', () => {
     expect(resolveRoute('/unknown')).toBe('not-found');
     expect(resolveRoute('/menu/missing')).toBe('not-found');
   });
+
+  it('resolves routes accurately under a subpath baseUrl', () => {
+    expect(resolveRoute('/sora-coffee/', '/sora-coffee/')).toBe('home');
+    expect(resolveRoute('/sora-coffee', '/sora-coffee/')).toBe('home');
+    expect(resolveRoute('/sora-coffee/index.html', '/sora-coffee/')).toBe('home');
+    expect(resolveRoute('/sora-coffee/missing', '/sora-coffee/')).toBe('not-found');
+    expect(resolveRoute('/sora-coffee-other/', '/sora-coffee/')).toBe('not-found');
+    expect(resolveRoute('/', '/sora-coffee/')).toBe('not-found');
+  });
 });
