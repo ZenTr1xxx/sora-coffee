@@ -67,4 +67,96 @@ describe('App growth form and navigation flows', () => {
       'Cool morning light, poured in Santa Barbara.'
     );
   });
+
+  it('traps Tab focus inside LegalModal and marks background landmarks inert while open', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Privacy' }));
+    const main = container.querySelector('main');
+    const header = container.querySelector('header');
+    expect(main).toHaveAttribute('inert');
+    expect(header).toHaveAttribute('inert');
+
+    const closeBtn = screen.getByRole('button', { name: /close dialog/i });
+    const doneBtn = screen.getByRole('button', { name: 'Done' });
+    expect(closeBtn).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(doneBtn).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(closeBtn).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(main).not.toHaveAttribute('inert');
+    expect(header).not.toHaveAttribute('inert');
+  });
+
+  it('marks main inert and traps Tab focus while mobile menu drawer is open', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+
+    const openBtn = screen.getByRole('button', { name: /open menu/i });
+    await user.click(openBtn);
+    const main = container.querySelector('main');
+    expect(main).toHaveAttribute('inert');
+
+    const closeBtn = screen.getByRole('button', { name: /close menu/i });
+    closeBtn.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(screen.getByRole('link', { name: 'Point 02', hidden: false })).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(main).not.toHaveAttribute('inert');
+  });
+
+  it('supports roving tabindex and Arrow/Home/End keyboard navigation on Point 02 tabs', async () => {
+    render(<App />);
+
+    const updatesTab = screen.getByRole('tab', { name: 'Opening updates' });
+    const spaceTab = screen.getByRole('tab', { name: 'Share a space' });
+
+    expect(updatesTab).toHaveAttribute('tabindex', '0');
+    expect(spaceTab).toHaveAttribute('tabindex', '-1');
+
+    updatesTab.focus();
+    fireEvent.keyDown(updatesTab, { key: 'ArrowRight' });
+    expect(spaceTab).toHaveAttribute('aria-selected', 'true');
+    expect(spaceTab).toHaveAttribute('tabindex', '0');
+    expect(spaceTab).toHaveFocus();
+
+    fireEvent.keyDown(spaceTab, { key: 'Home' });
+    expect(updatesTab).toHaveAttribute('aria-selected', 'true');
+    expect(updatesTab).toHaveFocus();
+
+    fireEvent.keyDown(updatesTab, { key: 'End' });
+    expect(spaceTab).toHaveAttribute('aria-selected', 'true');
+    expect(spaceTab).toHaveFocus();
+  });
+
+  it('moves focus to confirmation heading on submit, exposes persistent live status, and refocuses email on reset', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const statusRegion = screen.getByRole('status');
+    expect(statusRegion).toHaveAttribute('aria-live', 'polite');
+
+    await user.type(screen.getByLabelText(/email/i), 'dana@example.com');
+    await user.click(screen.getByRole('button', { name: 'Notify me' }));
+
+    const confirmHeading = screen.getByRole('heading', { name: /you are on the list/i });
+    expect(confirmHeading).toHaveFocus();
+    expect(statusRegion).toHaveTextContent(/demo form/i);
+
+    await user.click(screen.getByRole('button', { name: /send another note/i }));
+    expect(screen.getByLabelText(/email/i)).toHaveFocus();
+  });
+
+  it('uses full-opacity WCAG AA placeholder ink on Point 02 inputs', () => {
+    render(<App />);
+    const emailInput = screen.getByLabelText(/email/i);
+    expect(emailInput.className).not.toContain('placeholder:text-[#55606C]/70');
+    expect(emailInput.className).toContain('placeholder:text-[#55606C]');
+  });
 });

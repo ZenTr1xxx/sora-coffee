@@ -213,6 +213,15 @@
     width: auto;
   }
 
+  .ticker-primary {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    padding-right: 0;
+    gap: 0.5rem 2rem;
+  }
+
+  .ticker-divider,
   .ticker-duplicate {
     display: none;
   }

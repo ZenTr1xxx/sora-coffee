@@ -6,7 +6,13 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { MOTION_FLAGS, TRANSITION_LAYOUT } from '../config/motion';
 import { FOOTER_NOTICE, NAV_ITEMS, POINT_TWO_CONTENT } from '../data/content';
 import {
@@ -25,6 +31,11 @@ const EMPTY_VALUES: GrowthFormValues = {
   note: '',
 };
 
+const FORM_TABS = [
+  { id: 'updates', label: 'Opening updates' },
+  { id: 'space', label: 'Share a space' },
+] as const;
+
 interface PointTwoSheetProps {
   onOpenLegal: (
     doc: 'privacy' | 'terms',
@@ -34,6 +45,14 @@ interface PointTwoSheetProps {
 
 export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<FormMode, HTMLButtonElement | null>>({
+    updates: null,
+    space: null,
+  });
+  const confirmHeadingRef = useRef<HTMLHeadingElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const pendingFocusResetRef = useRef(false);
+
   const prefersReducedMotion = useReducedMotion();
   const [mode, setMode] = useState<FormMode>('updates');
   const [values, setValues] = useState<GrowthFormValues>(EMPTY_VALUES);
@@ -55,11 +74,37 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
   const enableSheetMotion =
     MOTION_FLAGS.enableBlueSheetMotion && !prefersReducedMotion;
 
+  useEffect(() => {
+    if (submittedMode !== null) {
+      confirmHeadingRef.current?.focus();
+    } else if (pendingFocusResetRef.current) {
+      pendingFocusResetRef.current = false;
+      emailInputRef.current?.focus();
+    }
+  }, [submittedMode]);
+
   const handleModeSwitch = (nextMode: FormMode) => {
     if (nextMode === mode) return;
     setMode(nextMode);
     setErrors({});
     setSubmittedMode(null);
+  };
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    let nextMode: FormMode | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      nextMode = mode === 'updates' ? 'space' : 'updates';
+    } else if (event.key === 'Home') {
+      nextMode = 'updates';
+    } else if (event.key === 'End') {
+      nextMode = 'space';
+    }
+
+    if (nextMode) {
+      event.preventDefault();
+      handleModeSwitch(nextMode);
+      tabRefs.current[nextMode]?.focus();
+    }
   };
 
   const handleFieldChange = (field: keyof GrowthFormValues, value: string) => {
@@ -98,13 +143,14 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
   };
 
   const handleReset = () => {
+    pendingFocusResetRef.current = true;
     setValues(EMPTY_VALUES);
     setErrors({});
     setSubmittedMode(null);
   };
 
   const inputClasses = (hasError: boolean) =>
-    `body-3 mt-2 block w-full rounded-lg border bg-[#FFFFFF] px-4 py-3 text-[#11161C] placeholder:text-[#55606C]/70 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+    `body-3 mt-2 block w-full rounded-lg border bg-[#FFFFFF] px-4 py-3 text-[#11161C] placeholder:text-[#55606C] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
       hasError
         ? 'border-[#B42318]'
         : 'border-[rgba(17,22,28,0.16)] focus:border-[#1E71BA]'
@@ -148,22 +194,22 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                   aria-label="Point 02 inquiry mode"
                   className="grid grid-cols-2 rounded-full border border-[rgba(17,22,28,0.08)] bg-[#F4F8FC] p-1"
                 >
-                  {(
-                    [
-                      { id: 'updates', label: 'Opening updates' },
-                      { id: 'space', label: 'Share a space' },
-                    ] as const
-                  ).map((tab) => {
+                  {FORM_TABS.map((tab) => {
                     const isSelected = mode === tab.id;
                     return (
                       <button
                         key={tab.id}
+                        ref={(node) => {
+                          tabRefs.current[tab.id] = node;
+                        }}
                         id={`tab-${tab.id}`}
                         type="button"
                         role="tab"
+                        tabIndex={isSelected ? 0 : -1}
                         aria-selected={isSelected}
                         aria-controls="point-two-panel"
                         onClick={() => handleModeSwitch(tab.id)}
+                        onKeyDown={handleTabKeyDown}
                         className={`body-5 relative z-10 cursor-pointer rounded-full px-3 py-2 text-center transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isSelected
                             ? 'text-[#11161C]'
@@ -183,39 +229,46 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                   })}
                 </div>
 
-                {submittedMode ? (
-                  <div
-                    id="point-two-panel"
-                    role="tabpanel"
-                    aria-labelledby={`tab-${submittedMode}`}
-                    aria-live="polite"
-                    className="mt-6 py-4"
-                  >
-                    <CheckCircle
-                      size={28}
-                      weight="regular"
-                      aria-hidden="true"
-                      className="text-[#1E71BA]"
-                    />
-                    <h3 className="heading-5 mt-4 text-[#11161C]">
-                      {submittedMode === 'updates'
-                        ? 'You are on the list'
-                        : 'Space details recorded'}
-                    </h3>
-                    <p className="body-3 mt-2 text-[#55606C]">
-                      {submittedMode === 'updates'
-                        ? POINT_TWO_CONTENT.confirmationUpdates
-                        : POINT_TWO_CONTENT.confirmationSpace}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="button-sm mt-6 inline-flex cursor-pointer items-center justify-center rounded-full border border-[rgba(17,22,28,0.16)] bg-[#FFFFFF] px-4 py-2 text-[#11161C] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#F4F8FC] active:scale-[0.98]"
+                <div role="status" aria-live="polite">
+                  {submittedMode && (
+                    <div
+                      id="point-two-panel"
+                      role="tabpanel"
+                      aria-labelledby={`tab-${submittedMode}`}
+                      className="mt-6 py-4"
                     >
-                      Send another note
-                    </button>
-                  </div>
-                ) : (
+                      <CheckCircle
+                        size={28}
+                        weight="regular"
+                        aria-hidden="true"
+                        className="text-[#1E71BA]"
+                      />
+                      <h3
+                        ref={confirmHeadingRef}
+                        tabIndex={-1}
+                        className="heading-5 mt-4 text-[#11161C] focus:outline-none"
+                      >
+                        {submittedMode === 'updates'
+                          ? 'You are on the list'
+                          : 'Space details recorded'}
+                      </h3>
+                      <p className="body-3 mt-2 text-[#55606C]">
+                        {submittedMode === 'updates'
+                          ? POINT_TWO_CONTENT.confirmationUpdates
+                          : POINT_TWO_CONTENT.confirmationSpace}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        className="button-sm mt-6 inline-flex cursor-pointer items-center justify-center rounded-full border border-[rgba(17,22,28,0.16)] bg-[#FFFFFF] px-4 py-2 text-[#11161C] transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#F4F8FC] active:scale-[0.98]"
+                      >
+                        Send another note
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!submittedMode && (
                   <form
                     id="point-two-panel"
                     role="tabpanel"
@@ -268,6 +321,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                         Email
                       </label>
                       <input
+                        ref={emailInputRef}
                         id="p2-email"
                         name="email"
                         type="email"

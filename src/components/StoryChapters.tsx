@@ -93,8 +93,7 @@ export function StoryChapters() {
                 return (
                   <div
                     key={chapter.id}
-                    className="relative pl-6 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{ opacity: isActive ? 1 : 0.36 }}
+                    className="relative pl-6 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   >
                     <span
                       aria-hidden="true"
@@ -108,8 +107,18 @@ export function StoryChapters() {
                         className="absolute inset-y-0 left-0 w-[2px] rounded-full bg-[#1E71BA]"
                       />
                     )}
-                    <h2 className="heading-5 text-[#11161C]">{chapter.title}</h2>
-                    <p className="body-3 mt-2 max-w-[360px] text-[#55606C]">
+                    <h2
+                      className={`heading-5 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? 'text-[#11161C]' : 'text-[#55606C]'
+                      }`}
+                    >
+                      {chapter.title}
+                    </h2>
+                    <p
+                      className={`body-3 mt-2 max-w-[360px] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? 'text-[#11161C]' : 'text-[#55606C]'
+                      }`}
+                    >
                       {chapter.description}
                     </p>
                   </div>

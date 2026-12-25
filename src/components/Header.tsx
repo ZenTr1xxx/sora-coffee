@@ -10,14 +10,30 @@ import { HERO_CONTENT, NAV_ITEMS } from '../data/content';
 
 interface HeaderProps {
   activeSection: string;
+  inert?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
 }
 
 const DESKTOP_LINKS = NAV_ITEMS.filter((item) => item.id !== 'next');
 const PRIMARY_NAV_ITEM = NAV_ITEMS.find((item) => item.id === 'next')!;
 
-export function Header({ activeSection }: HeaderProps) {
+export function Header({
+  activeSection,
+  inert = false,
+  onMobileOpenChange,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    onMobileOpenChange?.(mobileOpen);
+    return () => {
+      if (mobileOpen) {
+        onMobileOpenChange?.(false);
+      }
+    };
+  }, [mobileOpen, onMobileOpenChange]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -26,16 +42,59 @@ export function Header({ activeSection }: HeaderProps) {
       if (event.key === 'Escape') {
         setMobileOpen(false);
         toggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const panelFocusables = mobilePanelRef.current
+          ? Array.from(
+              mobilePanelRef.current.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+              )
+            )
+          : [];
+        const focusables = [
+          ...(toggleRef.current ? [toggleRef.current] : []),
+          ...panelFocusables,
+        ];
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !focusables.includes(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !focusables.includes(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const desktopMedia =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(min-width: 768px)')
+        : null;
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileOpen(false);
       }
     };
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
+    desktopMedia?.addEventListener('change', handleMediaChange);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
+      desktopMedia?.removeEventListener('change', handleMediaChange);
     };
   }, [mobileOpen]);
 
@@ -43,12 +102,19 @@ export function Header({ activeSection }: HeaderProps) {
     ? 'bg-white/75 backdrop-blur-xl backdrop-saturate-[180%] border border-[rgba(17,22,28,0.08)] shadow-[0_8px_32px_rgba(17,22,28,0.08),inset_0_1px_0_rgba(255,255,255,0.85)]'
     : 'bg-white border border-[rgba(17,22,28,0.08)] shadow-[0_4px_16px_rgba(17,22,28,0.06)]';
 
+  const mobilePanelSurface = MOTION_FLAGS.enableLiquidGlass
+    ? 'bg-white/95 backdrop-blur-2xl'
+    : 'bg-white';
+
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+      <header
+        inert={inert}
+        className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      >
         <nav
           aria-label="Primary navigation"
-          className={`pointer-events-auto flex w-full max-w-[358px] items-center justify-between rounded-full py-2 pl-4 pr-2 transition-colors duration-300 md:w-auto md:max-w-none ${pillSurface}`}
+          className={`pointer-events-auto isolate flex w-full max-w-[358px] items-center justify-between rounded-full py-2 pl-4 pr-2 transition-colors duration-300 md:w-auto md:max-w-none ${pillSurface}`}
         >
           <a
             href="#top"
@@ -116,7 +182,9 @@ export function Header({ activeSection }: HeaderProps) {
 
             <a
               href={`#${PRIMARY_NAV_ITEM.id}`}
-              aria-current={activeSection === PRIMARY_NAV_ITEM.id ? 'location' : undefined}
+              aria-current={
+                activeSection === PRIMARY_NAV_ITEM.id ? 'location' : undefined
+              }
               className="button-sm ml-2 inline-flex items-center justify-center rounded-full bg-[#1E71BA] px-3 py-2 text-white transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#185E9C] active:scale-[0.98]"
             >
               {PRIMARY_NAV_ITEM.label}
@@ -151,12 +219,13 @@ export function Header({ activeSection }: HeaderProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            ref={mobilePanelRef}
             id="mobile-nav-panel"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT_IOS }}
-            className="fixed inset-0 z-40 flex flex-col justify-between overscroll-contain bg-white/95 px-6 pt-24 pb-8 backdrop-blur-2xl md:hidden"
+            className={`fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto overscroll-contain px-6 pt-24 pb-8 md:hidden ${mobilePanelSurface}`}
           >
             <nav aria-label="Mobile navigation" className="flex flex-col">
               {DESKTOP_LINKS.map((item, index) => (
@@ -210,7 +279,7 @@ export function Header({ activeSection }: HeaderProps) {
               </motion.div>
             </nav>
 
-            <p className="caption-2 text-[#55606C] tabular-nums">
+            <p className="caption-2 mt-8 text-[#55606C] tabular-nums">
               {HERO_CONTENT.note}
             </p>
           </motion.div>

@@ -20,6 +20,7 @@ export default function App() {
   const [activeLegal, setActiveLegal] = useState<'privacy' | 'terms' | null>(
     null
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const legalTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -88,18 +89,25 @@ export default function App() {
     return <NotFound onGoHome={handleGoHome} />;
   }
 
+  const isMainInert = activeLegal !== null || mobileMenuOpen;
+
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#11161C]">
       <a
         href="#main"
+        inert={isMainInert}
         className="button-sm sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-[#1E71BA] focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to content
       </a>
 
-      <Header activeSection={activeSection} />
+      <Header
+        activeSection={activeSection}
+        inert={activeLegal !== null}
+        onMobileOpenChange={setMobileMenuOpen}
+      />
 
-      <main id="main">
+      <main id="main" inert={isMainInert} aria-hidden={isMainInert || undefined}>
         <Hero />
         <Ticker />
         <StoryChapters />

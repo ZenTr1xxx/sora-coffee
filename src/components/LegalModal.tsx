@@ -10,6 +10,7 @@ interface LegalModalProps {
 }
 
 export function LegalModal({ doc, onClose }: LegalModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -21,6 +22,34 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (
+          !active ||
+          active === last ||
+          !dialogRef.current.contains(active)
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -48,6 +77,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#11161C]/40 px-4 py-8 backdrop-blur-sm"
     >
       <motion.div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="legal-modal-title"

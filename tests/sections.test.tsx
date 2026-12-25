@@ -13,6 +13,12 @@ describe('StoryChapters', () => {
     expect(screen.getAllByText('The patio').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole('img')).toHaveLength(3);
   });
+
+  it('keeps inactive story chapters readable at full opacity for WCAG AA contrast', () => {
+    render(<StoryChapters />);
+    const inactiveHeading = screen.getByRole('heading', { name: 'The bar' });
+    expect(inactiveHeading.parentElement).not.toHaveStyle({ opacity: '0.36' });
+  });
 });
 
 describe('TaglineReveal', () => {

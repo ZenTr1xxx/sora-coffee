@@ -1,8 +1,17 @@
+import { useReducedMotion } from 'framer-motion';
 import { MOTION_FLAGS } from '../config/motion';
 import { TICKER_ITEMS } from '../data/content';
 
 export function Ticker() {
-  if (!MOTION_FLAGS.enableTicker) {
+  const framerReduced = useReducedMotion();
+  const mediaReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStatic =
+    !MOTION_FLAGS.enableTicker || Boolean(framerReduced) || mediaReduced;
+
+  if (isStatic) {
     return (
       <section
         aria-label="Sora Coffee details"
@@ -25,7 +34,7 @@ export function Ticker() {
       className="ticker-wrap overflow-hidden border-y border-[rgba(17,22,28,0.08)] bg-[#F4F8FC] py-4"
     >
       <div className="ticker-track">
-        <div className="flex shrink-0 items-center gap-8 pr-8 md:gap-12 md:pr-12">
+        <div className="ticker-primary flex shrink-0 items-center gap-8 pr-8 md:gap-12 md:pr-12">
           {TICKER_ITEMS.map((item) => (
             <div key={item} className="flex items-center gap-8 md:gap-12">
               <span className="caption-2 whitespace-nowrap text-[#55606C]">
@@ -33,7 +42,7 @@ export function Ticker() {
               </span>
               <span
                 aria-hidden="true"
-                className="h-3 w-px bg-[rgba(17,22,28,0.14)]"
+                className="ticker-divider h-3 w-px bg-[rgba(17,22,28,0.14)]"
               />
             </div>
           ))}
@@ -50,7 +59,7 @@ export function Ticker() {
               </span>
               <span
                 aria-hidden="true"
-                className="h-3 w-px bg-[rgba(17,22,28,0.14)]"
+                className="ticker-divider h-3 w-px bg-[rgba(17,22,28,0.14)]"
               />
             </div>
           ))}
