@@ -22,7 +22,7 @@ export function LocationSection() {
               />
             </figure>
 
-            <div className="flex flex-col justify-center px-2 pb-2 md:px-0 md:pb-0 lg:col-span-5">
+            <div className="flex flex-col justify-center pb-2 md:pb-0 lg:col-span-5">
               <h2 id="visit-heading" className="heading-3 text-[#11161C]">
                 {LOCATION_CONTENT.title}
               </h2>
@@ -58,7 +58,10 @@ export function LocationSection() {
                   className="button-md inline-flex items-center justify-center gap-2 rounded-full bg-[#1E71BA] px-6 py-3 text-white transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#185E9C] active:scale-[0.98]"
                 >
                   <MapPin size={18} weight="regular" aria-hidden="true" />
-                  <span>{LOCATION_CONTENT.mapsLabel}</span>
+                  <span>
+                    {LOCATION_CONTENT.mapsLabel}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
                 </a>
               </div>
             </div>

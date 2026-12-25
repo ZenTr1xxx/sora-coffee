@@ -74,7 +74,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#11161C]/40 px-4 py-8 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#11161C]/40 px-4 py-8 backdrop-blur-sm"
     >
       <motion.div
         ref={dialogRef}

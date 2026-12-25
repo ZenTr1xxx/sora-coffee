@@ -45,7 +45,7 @@ export const HERO_CONTENT = {
   ctaLabel: 'Visit Location 01',
   note: 'Open daily from 7 AM to 4 PM in Santa Barbara',
   image: {
-    src: assetUrl('images/hero-interior.png'),
+    src: assetUrl('images/hero-interior.webp'),
     alt: 'Sunlit white plaster coffee bar interior in Santa Barbara with tall windows, pale oak counter, and cerulean ceramic cup',
   },
 } as const;
@@ -65,21 +65,21 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
     id: 'morning-light',
     title: 'Morning light',
     description: 'Cool breeze, early pour overs, quiet window seats.',
-    image: assetUrl('images/chapter-morning.png'),
+    image: assetUrl('images/chapter-morning.webp'),
     alt: 'Quiet oak corner table beside a tall sunlit window with an iced latte in ribbed clear glass on a cerulean saucer',
   },
   {
     id: 'the-bar',
     title: 'The bar',
     description: 'Single origin espresso, clear glass, unhurried craft.',
-    image: assetUrl('images/chapter-bar.png'),
+    image: assetUrl('images/chapter-bar.webp'),
     alt: 'Brushed stainless espresso bar against crisp white tile with ceramic pour over dripper and stoneware cups',
   },
   {
     id: 'the-patio',
     title: 'The patio',
     description: 'Whitewashed walls, pale shadows, clear sky overhead.',
-    image: assetUrl('images/chapter-patio.png'),
+    image: assetUrl('images/chapter-patio.webp'),
     alt: 'Whitewashed California outdoor patio with two bistro chairs, palm leaf shadows, and clear morning sky',
   },
 ] as const;
@@ -158,7 +158,7 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
 ] as const;
 
 export const MENU_IMAGE = {
-  src: assetUrl('images/menu-drinks.png'),
+  src: assetUrl('images/menu-drinks.webp'),
   alt: 'Overhead still life on white plaster with iced espresso tonic, ceramic cortado, and flaky cardamom knot pastry',
 } as const;
 
@@ -174,7 +174,7 @@ export const LOCATION_CONTENT = {
     'https://www.google.com/maps/search/?api=1&query=510+East+Yanonali+Street+Santa+Barbara+CA+93103',
   mapsLabel: 'Open in Google Maps',
   image: {
-    src: assetUrl('images/location-exterior.png'),
+    src: assetUrl('images/location-exterior.webp'),
     alt: 'Minimalist white stucco coffee shop storefront on a quiet sunny Santa Barbara street with tall windows and wood bench',
   },
 } as const;

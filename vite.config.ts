@@ -7,7 +7,11 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_');
   const base = env.VITE_BASE_PATH || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
   const siteUrl = (env.VITE_SITE_URL || '').replace(/\/+$/, '');
+  const ogImageUrl = siteUrl
+    ? `${siteUrl}/images/hero-interior.webp`
+    : `${normalizedBase}images/hero-interior.webp`;
 
   return {
     base,
@@ -19,10 +23,10 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: {
           order: 'pre',
           handler(html) {
-            if (!siteUrl) return html;
+            if (ogImageUrl === '/images/hero-interior.webp') return html;
             return html.replace(
-              'content="/images/hero-interior.png"',
-              `content="${siteUrl}/images/hero-interior.png"`
+              'content="/images/hero-interior.webp"',
+              `content="${ogImageUrl}"`
             );
           },
         },

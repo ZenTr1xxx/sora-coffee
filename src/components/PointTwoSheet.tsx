@@ -153,7 +153,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
     `body-3 mt-2 block w-full rounded-lg border bg-[#FFFFFF] px-4 py-3 text-[#11161C] placeholder:text-[#55606C] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
       hasError
         ? 'border-[#B42318]'
-        : 'border-[rgba(17,22,28,0.16)] focus:border-[#1E71BA]'
+        : 'border-[rgba(17,22,28,0.48)] focus:border-[#1E71BA]'
     }`;
 
   return (
@@ -192,7 +192,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                 <div
                   role="tablist"
                   aria-label="Point 02 inquiry mode"
-                  className="grid grid-cols-2 rounded-full border border-[rgba(17,22,28,0.08)] bg-[#F4F8FC] p-1"
+                  className="isolate grid grid-cols-2 rounded-full border border-[rgba(17,22,28,0.08)] bg-[#F4F8FC] p-1"
                 >
                   {FORM_TABS.map((tab) => {
                     const isSelected = mode === tab.id;
@@ -325,6 +325,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                         id="p2-email"
                         name="email"
                         type="email"
+                        inputMode="email"
                         autoComplete="email"
                         spellCheck={false}
                         placeholder="you@example.com"
@@ -388,6 +389,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                             id="p2-city"
                             name="city"
                             type="text"
+                            autoComplete="address-level2"
                             placeholder="Montecito"
                             value={values.city}
                             onChange={(e) =>
@@ -421,6 +423,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                             id="p2-note"
                             name="note"
                             rows={3}
+                            autoComplete="off"
                             placeholder="Morning sunlight, corner glass, patio potential"
                             value={values.note}
                             onChange={(e) =>
@@ -463,7 +466,10 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
 
           <footer className="mt-16 border-t border-white/25 pt-8 md:mt-24">
             <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <a href="#top" className="title-3 text-white">
+              <a
+                href="#top"
+                className="title-3 text-white underline-offset-4 hover:underline"
+              >
                 Sora Coffee
               </a>
 

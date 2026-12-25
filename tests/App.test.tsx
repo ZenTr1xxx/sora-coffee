@@ -1,10 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'auto';
+  }
 });
 
 describe('App growth form and navigation flows', () => {
@@ -158,5 +161,152 @@ describe('App growth form and navigation flows', () => {
     const emailInput = screen.getByLabelText(/email/i);
     expect(emailInput.className).not.toContain('placeholder:text-[#55606C]/70');
     expect(emailInput.className).toContain('placeholder:text-[#55606C]');
+  });
+
+  it('disables automatic scroll restoration and jumps to top on home mount without a hash', () => {
+    const scrollToSpy = vi.fn();
+    const originalScrollTo = window.scrollTo;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      window.history,
+      'scrollRestoration'
+    );
+    Object.defineProperty(window.history, 'scrollRestoration', {
+      configurable: true,
+      writable: true,
+      value: 'auto',
+    });
+    window.scrollTo = scrollToSpy;
+
+    try {
+      render(<App />);
+      expect(window.history.scrollRestoration).toBe('manual');
+      expect(scrollToSpy).toHaveBeenCalledWith({
+        top: 0,
+        left: 0,
+        behavior: 'instant',
+      });
+    } finally {
+      window.scrollTo = originalScrollTo;
+      if (originalDescriptor) {
+        Object.defineProperty(window.history, 'scrollRestoration', originalDescriptor);
+      } else {
+        delete (window.history as { scrollRestoration?: ScrollRestoration }).scrollRestoration;
+      }
+    }
+  });
+
+  it('preserves explicit hash navigation without forcing scroll to top on mount', () => {
+    const scrollToSpy = vi.fn();
+    const originalScrollTo = window.scrollTo;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      window.history,
+      'scrollRestoration'
+    );
+    Object.defineProperty(window.history, 'scrollRestoration', {
+      configurable: true,
+      writable: true,
+      value: 'auto',
+    });
+    window.scrollTo = scrollToSpy;
+    window.history.replaceState({}, '', '/#story');
+
+    try {
+      render(<App />);
+      expect(window.history.scrollRestoration).toBe('manual');
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    } finally {
+      window.scrollTo = originalScrollTo;
+      if (originalDescriptor) {
+        Object.defineProperty(window.history, 'scrollRestoration', originalDescriptor);
+      } else {
+        delete (window.history as { scrollRestoration?: ScrollRestoration }).scrollRestoration;
+      }
+    }
+  });
+
+  it('scrolls to top on popstate when returning from a hash URL to root without a hash', () => {
+    const scrollToSpy = vi.fn();
+    const originalScrollTo = window.scrollTo;
+    window.scrollTo = scrollToSpy;
+    window.history.replaceState({}, '', '/#menu');
+
+    try {
+      render(<App />);
+      scrollToSpy.mockClear();
+
+      window.history.replaceState({}, '', '/');
+      fireEvent(window, new PopStateEvent('popstate'));
+
+      expect(scrollToSpy).toHaveBeenCalledWith({
+        top: 0,
+        left: 0,
+        behavior: 'instant',
+      });
+    } finally {
+      window.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('clears active legal modal state when popstate navigates to 404 and back home', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Privacy' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    window.history.replaceState({}, '', '/missing-route');
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(screen.getByRole('heading', { name: /page not found/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Back to Sora' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('clears active nav indicator when IntersectionObserver reports #top intersecting', () => {
+    const callbacks: IntersectionObserverCallback[] = [];
+    const OriginalIO = window.IntersectionObserver;
+    window.IntersectionObserver = class {
+      constructor(cb: IntersectionObserverCallback) {
+        callbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly scrollMargin = '';
+      readonly thresholds = [];
+    };
+
+    try {
+      render(<App />);
+      const storyEl = document.getElementById('story')!;
+      const topEl = document.getElementById('top')!;
+      const notify = (target: Element) => {
+        act(() => {
+          for (const cb of callbacks) {
+            cb(
+              [{ isIntersecting: true, target } as unknown as IntersectionObserverEntry],
+              {} as IntersectionObserver
+            );
+          }
+        });
+      };
+
+      notify(storyEl);
+      expect(
+        screen.getAllByRole('link', { name: 'Story' })[0]
+      ).toHaveAttribute('aria-current', 'location');
+
+      notify(topEl);
+      expect(
+        screen.getAllByRole('link', { name: 'Story' })[0]
+      ).not.toHaveAttribute('aria-current');
+    } finally {
+      window.IntersectionObserver = OriginalIO;
+    }
   });
 });

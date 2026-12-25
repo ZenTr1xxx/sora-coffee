@@ -1,12 +1,11 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { EASE_OUT_IOS, MOTION_FLAGS, TRANSITION_LAYOUT } from '../config/motion';
+import { MOTION_FLAGS, TRANSITION_LAYOUT } from '../config/motion';
 import { STORY_CHAPTERS } from '../data/content';
 
 export function StoryChapters() {
   const [activeIndex, setActiveIndex] = useState(0);
   const articleRefs = useRef<(HTMLElement | null)[]>([]);
-  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!MOTION_FLAGS.enableStickyChapters) return;
@@ -129,16 +128,12 @@ export function StoryChapters() {
 
           <div className="space-y-12 lg:col-span-7 lg:space-y-16">
             {STORY_CHAPTERS.map((chapter, index) => (
-              <motion.article
+              <article
                 key={chapter.id}
                 ref={(node) => {
                   articleRefs.current[index] = node;
                 }}
                 data-chapter-index={index}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.7, ease: EASE_OUT_IOS }}
               >
                 <figure className="overflow-hidden rounded-2xl border border-[rgba(17,22,28,0.08)] bg-[#F4F8FC] md:rounded-3xl">
                   <img
@@ -152,12 +147,12 @@ export function StoryChapters() {
                 </figure>
 
                 <div className="mt-4 lg:hidden">
-                  <p className="heading-5 text-[#11161C]">{chapter.title}</p>
+                  <h2 className="heading-5 text-[#11161C]">{chapter.title}</h2>
                   <p className="body-3 mt-2 text-[#55606C]">
                     {chapter.description}
                   </p>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>

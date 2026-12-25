@@ -99,7 +99,7 @@ export function Header({
   }, [mobileOpen]);
 
   const pillSurface = MOTION_FLAGS.enableLiquidGlass
-    ? 'bg-white/75 backdrop-blur-xl backdrop-saturate-[180%] border border-[rgba(17,22,28,0.08)] shadow-[0_8px_32px_rgba(17,22,28,0.08),inset_0_1px_0_rgba(255,255,255,0.85)]'
+    ? 'bg-white/85 backdrop-blur-xl backdrop-saturate-[180%] border border-[rgba(17,22,28,0.08)] shadow-[0_8px_32px_rgba(17,22,28,0.08),inset_0_1px_0_rgba(255,255,255,0.85)]'
     : 'bg-white border border-[rgba(17,22,28,0.08)] shadow-[0_4px_16px_rgba(17,22,28,0.06)]';
 
   const mobilePanelSurface = MOTION_FLAGS.enableLiquidGlass

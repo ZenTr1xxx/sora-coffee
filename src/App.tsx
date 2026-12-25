@@ -11,6 +11,7 @@ import { TaglineReveal } from './components/TaglineReveal';
 import { Ticker } from './components/Ticker';
 import { NAV_ITEMS } from './data/content';
 import { resolveRoute } from './lib/routing';
+import { resetScrollOnLoad } from './lib/scroll';
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(
@@ -25,7 +26,16 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(window.location.pathname);
+      const nextPath = window.location.pathname;
+      const nextRoute = resolveRoute(nextPath, import.meta.env.BASE_URL);
+      setPathname(nextPath);
+      if (nextRoute !== 'home') {
+        setActiveLegal(null);
+        setMobileMenuOpen(false);
+        legalTriggerRef.current = null;
+      } else if (!window.location.hash && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -35,8 +45,13 @@ export default function App() {
 
   useEffect(() => {
     if (route !== 'home') return;
+    resetScrollOnLoad();
+  }, [route]);
 
-    const sectionIds = NAV_ITEMS.map((item) => item.id);
+  useEffect(() => {
+    if (route !== 'home') return;
+
+    const sectionIds = ['top', ...NAV_ITEMS.map((item) => item.id)];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -47,7 +62,7 @@ export default function App() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
+            setActiveSection(entry.target.id === 'top' ? '' : entry.target.id);
           }
         }
       },
@@ -67,10 +82,11 @@ export default function App() {
   const handleGoHome = useCallback(() => {
     const homePath = import.meta.env.BASE_URL;
     window.history.pushState({}, '', homePath);
+    setActiveLegal(null);
+    setMobileMenuOpen(false);
+    legalTriggerRef.current = null;
     setPathname(homePath);
-    if (typeof window.scrollTo === 'function') {
-      window.scrollTo(0, 0);
-    }
+    resetScrollOnLoad();
   }, []);
 
   const handleOpenLegal = useCallback(
@@ -97,7 +113,7 @@ export default function App() {
       <a
         href="#main"
         inert={isMainInert}
-        className="button-sm sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-[#1E71BA] focus:px-4 focus:py-2 focus:text-white"
+        className="button-sm sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:rounded-full focus:bg-[#1E71BA] focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to content
       </a>

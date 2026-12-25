@@ -4,25 +4,42 @@ import { LocationSection } from '../src/components/LocationSection';
 import { MenuSection } from '../src/components/MenuSection';
 import { StoryChapters } from '../src/components/StoryChapters';
 import { TaglineReveal } from '../src/components/TaglineReveal';
+import { MOTION_FLAGS } from '../src/config/motion';
 
 describe('StoryChapters', () => {
-  it('renders all three sunlit chapters and images', () => {
+  it('renders all three sunlit chapters, images, and semantic headings for desktop and mobile', () => {
     render(<StoryChapters />);
-    expect(screen.getAllByText('Morning light').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('The bar').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('The patio').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('heading', { level: 2, name: 'Morning light' })).toHaveLength(2);
+    expect(screen.getAllByRole('heading', { level: 2, name: 'The bar' })).toHaveLength(2);
+    expect(screen.getAllByRole('heading', { level: 2, name: 'The patio' })).toHaveLength(2);
     expect(screen.getAllByRole('img')).toHaveLength(3);
   });
 
   it('keeps inactive story chapters readable at full opacity for WCAG AA contrast', () => {
     render(<StoryChapters />);
-    const inactiveHeading = screen.getByRole('heading', { name: 'The bar' });
-    expect(inactiveHeading.parentElement).not.toHaveStyle({ opacity: '0.36' });
+    const headings = screen.getAllByRole('heading', { name: 'The bar' });
+    for (const heading of headings) {
+      expect(heading.className).not.toMatch(/opacity-/);
+      expect(heading.parentElement?.className ?? '').not.toMatch(/opacity-/);
+      expect(heading.parentElement?.getAttribute('style') ?? '').not.toContain('opacity');
+    }
+  });
+
+  it('renders story chapter articles visibly in place without inline transform or opacity styles', () => {
+    const { container } = render(<StoryChapters />);
+    const articles = container.querySelectorAll('#story article');
+    expect(articles).toHaveLength(3);
+    for (const article of articles) {
+      const style = article.getAttribute('style') ?? '';
+      expect(style).not.toContain('opacity');
+      expect(style).not.toContain('transform');
+    }
   });
 });
 
 describe('TaglineReveal', () => {
-  it('exposes the full manifesto as readable text and renders full opacity when reduced motion is preferred', () => {
+  it('renders plain full-sentence text without word spans when reduced motion is preferred', () => {
+    const originalMatchMedia = window.matchMedia;
     window.matchMedia = (query: string) =>
       ({
         matches: query.includes('prefers-reduced-motion'),
@@ -35,12 +52,31 @@ describe('TaglineReveal', () => {
         dispatchEvent: () => false,
       }) as MediaQueryList;
 
-    render(<TaglineReveal />);
-    const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading).toHaveTextContent(
-      'One bright room today, quiet enough for slow mornings and ready for the next coast town.'
-    );
-    expect(heading).toHaveStyle({ color: 'rgb(17, 22, 28)' });
+    try {
+      render(<TaglineReveal />);
+      const heading = screen.getByRole('heading', { level: 2 });
+      expect(heading).toHaveTextContent(
+        'One bright room today, quiet enough for slow mornings and ready for the next coast town.'
+      );
+      expect(heading.querySelectorAll('span')).toHaveLength(0);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('renders plain full-sentence text without word spans when enableWordReveal is false', () => {
+    const original = MOTION_FLAGS.enableWordReveal;
+    MOTION_FLAGS.enableWordReveal = false;
+    try {
+      render(<TaglineReveal />);
+      const heading = screen.getByRole('heading', { level: 2 });
+      expect(heading).toHaveTextContent(
+        'One bright room today, quiet enough for slow mornings and ready for the next coast town.'
+      );
+      expect(heading.querySelectorAll('span')).toHaveLength(0);
+    } finally {
+      MOTION_FLAGS.enableWordReveal = original;
+    }
   });
 });
 

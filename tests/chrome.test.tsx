@@ -114,7 +114,7 @@ describe('Hero', () => {
     const ctas = screen.getAllByRole('link');
     expect(ctas).toHaveLength(1);
     expect(ctas[0]).toHaveAttribute('href', '#visit');
-    expect(screen.getByRole('img')).toHaveAttribute('src', '/images/hero-interior.png');
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/images/hero-interior.webp');
   });
 });
 
