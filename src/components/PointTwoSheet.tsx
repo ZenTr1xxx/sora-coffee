@@ -78,6 +78,19 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
     const nextErrors = validateGrowthForm(mode, values);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      const firstErrorId =
+        mode === 'space' && nextErrors.name
+          ? 'p2-name'
+          : nextErrors.email
+            ? 'p2-email'
+            : nextErrors.city
+              ? 'p2-city'
+              : nextErrors.note
+                ? 'p2-note'
+                : null;
+      if (firstErrorId) {
+        document.getElementById(firstErrorId)?.focus();
+      }
       return;
     }
     setErrors({});
@@ -175,6 +188,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                     id="point-two-panel"
                     role="tabpanel"
                     aria-labelledby={`tab-${submittedMode}`}
+                    aria-live="polite"
                     className="mt-6 py-4"
                   >
                     <CheckCircle
@@ -258,6 +272,7 @@ export function PointTwoSheet({ onOpenLegal }: PointTwoSheetProps) {
                         name="email"
                         type="email"
                         autoComplete="email"
+                        spellCheck={false}
                         placeholder="you@example.com"
                         value={values.email}
                         onChange={(e) =>

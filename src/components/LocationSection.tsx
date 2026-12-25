@@ -15,6 +15,8 @@ export function LocationSection() {
               <img
                 src={LOCATION_CONTENT.image.src}
                 alt={LOCATION_CONTENT.image.alt}
+                width={1152}
+                height={864}
                 loading="lazy"
                 className="block aspect-[4/3] w-full object-cover"
               />

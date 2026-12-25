@@ -31,6 +31,8 @@ export function Hero() {
           <img
             src={HERO_CONTENT.image.src}
             alt={HERO_CONTENT.image.alt}
+            width={1344}
+            height={756}
             loading="eager"
             fetchPriority="high"
             className="block aspect-[4/3] w-full object-cover md:aspect-[16/9] md:max-h-[580px]"

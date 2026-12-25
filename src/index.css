@@ -45,6 +45,11 @@
     text-wrap: pretty;
   }
 
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 2px solid var(--cerulean);
     outline-offset: 2px;

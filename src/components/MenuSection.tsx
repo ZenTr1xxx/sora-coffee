@@ -19,6 +19,8 @@ export function MenuSection() {
             <img
               src={MENU_IMAGE.src}
               alt={MENU_IMAGE.alt}
+              width={1152}
+              height={864}
               loading="lazy"
               className="block aspect-[4/3] w-full object-cover"
             />

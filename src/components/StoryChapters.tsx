@@ -65,6 +65,8 @@ export function StoryChapters() {
                 <img
                   src={chapter.image}
                   alt={chapter.alt}
+                  width={864}
+                  height={1152}
                   loading="lazy"
                   className="block aspect-[4/5] w-full object-cover"
                 />
@@ -133,6 +135,8 @@ export function StoryChapters() {
                   <img
                     src={chapter.image}
                     alt={chapter.alt}
+                    width={864}
+                    height={1152}
                     loading="lazy"
                     className="block aspect-[4/5] w-full object-cover"
                   />

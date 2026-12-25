@@ -156,7 +156,7 @@ export function Header({ activeSection }: HeaderProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT_IOS }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-white/95 px-6 pt-24 pb-8 backdrop-blur-2xl md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between overscroll-contain bg-white/95 px-6 pt-24 pb-8 backdrop-blur-2xl md:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col">
               {DESKTOP_LINKS.map((item, index) => (

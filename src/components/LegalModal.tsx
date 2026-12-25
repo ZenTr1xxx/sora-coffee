@@ -54,7 +54,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3, ease: EASE_OUT_IOS }}
-        className="w-full max-w-[520px] rounded-2xl border border-[rgba(17,22,28,0.08)] bg-[#FFFFFF] p-6 shadow-[0_24px_64px_rgba(17,22,28,0.18)] md:p-8"
+        className="max-h-[85vh] w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-2xl border border-[rgba(17,22,28,0.08)] bg-[#FFFFFF] p-6 shadow-[0_24px_64px_rgba(17,22,28,0.18)] md:p-8"
       >
         <div className="flex items-center justify-between gap-4">
           <h2 id="legal-modal-title" className="heading-5 text-[#11161C]">
