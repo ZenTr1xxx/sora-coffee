@@ -213,13 +213,7 @@
   animation: sora-ticker 38s linear infinite;
 }
 
-.ticker-wrap:hover .ticker-wrap {
-  min-height: 52px;
-  contain: layout;
-  overflow-anchor: none;
-}
-
-.ticker-track {
+.ticker-wrap:hover .ticker-track {
   animation-play-state: paused;
 }
 
@@ -228,13 +222,7 @@
     scroll-behavior: auto;
   }
 
-  .ticker-wrap {
-  min-height: 52px;
-  contain: layout;
-  overflow-anchor: none;
-}
-
-.ticker-track {
+  .ticker-track {
     animation: none;
     transform: none;
     will-change: auto;
